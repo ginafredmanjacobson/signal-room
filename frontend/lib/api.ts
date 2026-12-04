@@ -33,6 +33,20 @@ export type Source = {
   type: string;
 };
 
+export type CampaignIdea = {
+  idea: string;
+  channel: string;
+  why_it_works: string;
+};
+
+export type Brief = {
+  signal: string;
+  why_it_matters_now: string;
+  who_cares: string;
+  campaign_ideas: CampaignIdea[];
+  watch_out: string;
+};
+
 export const getClusters = () => api.get<Cluster[]>('/clusters/').then(res => res.data);
 export const getCluster = (id: number) => api.get<Cluster>(`/clusters/${id}`).then(res => res.data);
 export const generateBrief = (id: number) => api.post(`/clusters/${id}/brief`).then(res => res.data);

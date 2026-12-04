@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { getCluster, generateBrief, Cluster } from '@/lib/api';
+import { getCluster, generateBrief, Cluster, Brief } from '@/lib/api';
 import Link from 'next/link';
 import Spinner from '@/components/Spinner';
 
@@ -10,7 +10,7 @@ export default function ClusterDetail() {
   const { id } = useParams();
   const [cluster, setCluster] = useState<Cluster | null>(null);
   const [loading, setLoading] = useState(true);
-  const [brief, setBrief] = useState<{ summary: string; bullets: string[] } | null>(null);
+  const [brief, setBrief] = useState<Brief | null>(null);
   const [generating, setGenerating] = useState(false);
 
   useEffect(() => {
@@ -76,17 +76,43 @@ export default function ClusterDetail() {
         </div>
 
         {brief && (
-          <div className="bg-white rounded-xl shadow-sm border p-6 mb-8 animate-fadeIn">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">AI‑Generated Brief</h2>
-            <p className="text-gray-700 mb-4">{brief.summary}</p>
-            <ul className="space-y-2">
-              {brief.bullets.map((bullet, i) => (
-                <li key={i} className="flex items-start gap-2">
-                  <span className="text-green-600 mt-1">•</span>
-                  <span className="text-gray-700">{bullet}</span>
-                </li>
-              ))}
-            </ul>
+          <div className="bg-white rounded-xl shadow-sm border p-6 mb-8 animate-fadeIn space-y-6">
+            <h2 className="text-xl font-semibold text-gray-900">AI‑Generated Brief</h2>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Signal</h3>
+              <p className="text-gray-900 text-lg font-medium">{brief.signal}</p>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Why it matters now</h3>
+              <p className="text-gray-700">{brief.why_it_matters_now}</p>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Who cares</h3>
+              <p className="text-gray-700">{brief.who_cares}</p>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-2">Campaign ideas</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {brief.campaign_ideas.map((campaign, i) => (
+                  <div key={i} className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                    <p className="font-medium text-gray-900 mb-2">{campaign.idea}</p>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800 mb-2">
+                      {campaign.channel}
+                    </span>
+                    <p className="text-sm text-gray-600">{campaign.why_it_works}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500 mb-1">Watch out</h3>
+              <p className="text-gray-700">{brief.watch_out}</p>
+            </div>
           </div>
         )}
 

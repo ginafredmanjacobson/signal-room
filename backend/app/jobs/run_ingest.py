@@ -14,7 +14,7 @@ def run():
     db = SessionLocal()
     try:
         # Reddit
-        subreddits = ["technology", "futurology", "marketing"]
+        subreddits = [s.strip() for s in settings.SUBREDDITS.split(",") if s.strip()]
         reddit_posts = fetch_reddit_posts(subreddits)
         store_reddit_posts(db, reddit_posts)
         print(f"Ingested {len(reddit_posts)} Reddit posts")

@@ -2,7 +2,7 @@
 
 SignalRoom ingests culture signals from Reddit + RSS, clusters conversations into emerging “signals,” tracks momentum over time, and generates concise insight briefs + campaign ideas using LLMs.
 
-**Live demo** (may take 30=60s to wake up on free tier)
+**Live demo** (may take 30-60s to wake up on free tier)
 
 - Frontend: 'signal-room.vercel.app'
 - Backend API: '<https://signal-room.onrender.com>'
@@ -73,7 +73,8 @@ SignalRoom ingests culture signals from Reddit + RSS, clusters conversations int
 | `REDDIT_CLIENT_ID`     | Reddit app client ID                                | from reddit.com/prefs/apps               |
 | `REDDIT_CLIENT_SECRET` | Reddit app secret                                   | from reddit.com/prefs/apps               |
 | `REDDIT_USER_AGENT`    | User agent string for Reddit API                    | `SignalRoom/1.0`                         |
-| `RSS_FEEDS`            | Comma‑separated RSS feed URLs                       | `https://feeds.npr.org/1001/rss.xml`     |
+| `SUBREDDITS`           | Comma‑separated subreddit names                     | `indieheads,Music,vinyl,listentothis,sufjan,electronicmusic,streetwear,design` |
+| `RSS_FEEDS`            | Comma‑separated RSS feed URLs                       | Stereogum, Pitchfork, NME, The Line of Best Fit, The Quietus, Hypebeast, Dazed |
 | `PORT`                 | Render sets this automatically – do not change      | (Render manages)                         |
 
 ### Frontend (on Vercel)
@@ -128,7 +129,7 @@ npm run dev
 ## Screenshots
 
 ![Dashboard](screenshots/dashboard.png)
-![Cluster Deatil](screenshots/cluster.png)
+![Cluster Detail](screenshots/cluster.png)
 ![AI Summary](screenshots/summary.png)
 
 ---

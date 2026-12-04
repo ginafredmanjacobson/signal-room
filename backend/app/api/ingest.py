@@ -10,9 +10,9 @@ router = APIRouter()
 @router.post("/run")
 async def run_ingestion(background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     """Trigger ingestion from all sources."""
-    # Reddit - default subreddits (you can make this configurable)
-    subreddits = ["technology", "futurology", "marketing"]
-    
+    # Reddit subreddits from env
+    subreddits = [s.strip() for s in settings.SUBREDDITS.split(",") if s.strip()]
+
     # RSS feeds from env
     rss_feeds = [f.strip() for f in settings.RSS_FEEDS.split(",") if f.strip()]
     

@@ -7,10 +7,12 @@ from app.services.ai_service import generate_brief
 
 router = APIRouter()
 
+MIN_DASHBOARD_CLUSTER_SIZE = 3
+
 @router.get("/", response_model=List[schemas.Cluster])
 def get_clusters(db: Session = Depends(get_db)):
     clusters = db.query(models.Cluster).order_by(models.Cluster.momentum.desc()).all()
-    return clusters
+    return [c for c in clusters if len(c.items) >= MIN_DASHBOARD_CLUSTER_SIZE]
 
 @router.get("/{cluster_id}", response_model=schemas.Cluster)
 def get_cluster(cluster_id: int, db: Session = Depends(get_db)):
@@ -28,11 +30,9 @@ def generate_cluster_brief(cluster_id: int, db: Session = Depends(get_db)):
     # Directly use cluster.items (already list of Item objects)
     items = cluster.items
     texts = [f"{item.title}: {item.content}" for item in items if item.content]
-    if not texts:
-        return {"summary": "No content available", "bullets": []}
-    
+
     brief = generate_brief(texts, cluster.topic)
-    # Optionally store the summary in the cluster
-    cluster.summary = brief["summary"]
+    # Store the one-line signal as the cluster's summary
+    cluster.summary = brief.get("signal", "")
     db.commit()
     return brief

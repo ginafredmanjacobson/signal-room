@@ -5,20 +5,42 @@ from sklearn.metrics.pairwise import cosine_similarity
 import logging
 from sqlalchemy.orm import Session
 from app import models
+from app.services.scoring import compute_cluster_momentum
 
 logger = logging.getLogger(__name__)
 
-def cluster_items(db: Session, n_clusters=5):
-    """Cluster unclustered items using TF-IDF + KMeans."""
-    # Get items not yet assigned to any cluster
-    # We need to find items that are not referenced in cluster_items table
-    subquery = db.query(models.cluster_items.c.item_id).subquery()
-    items = db.query(models.Item).filter(~models.Item.id.in_(subquery.select())).all()
-    
-    if len(items) < n_clusters:
-        logger.info(f"Not enough items to cluster ({len(items)}), need at least {n_clusters}")
+TARGET_CLUSTER_SIZE = 6
+MIN_CLUSTERS = 2
+MAX_CLUSTERS = 12
+MIN_ITEMS_TO_CLUSTER = 4
+
+
+def _determine_n_clusters(n_items: int) -> int:
+    """Scale cluster count with corpus size so clusters stay a meaningful size
+    instead of forcing a fixed count that falls apart as items accumulate."""
+    return max(MIN_CLUSTERS, min(MAX_CLUSTERS, n_items // TARGET_CLUSTER_SIZE))
+
+
+def cluster_items(db: Session):
+    """Re-cluster the full item pool using TF-IDF + KMeans.
+
+    Re-clustering everything each run (instead of only newly-ingested items)
+    keeps clusters coherent as the corpus grows, rather than scattering each
+    ingest batch into its own handful of tiny leftover clusters.
+    """
+    items = db.query(models.Item).all()
+
+    if len(items) < MIN_ITEMS_TO_CLUSTER:
+        logger.info(f"Not enough items to cluster ({len(items)}), need at least {MIN_ITEMS_TO_CLUSTER}")
         return []
-    
+
+    n_clusters = min(_determine_n_clusters(len(items)), len(items))
+
+    # Clear previous clustering so the whole pool re-clusters coherently
+    db.execute(models.cluster_items.delete())
+    db.query(models.Cluster).delete()
+    db.flush()
+
     texts = [f"{item.title} {item.content}" for item in items]
     
     # Vectorize
@@ -61,23 +83,9 @@ def cluster_items(db: Session, n_clusters=5):
     return clusters
 
 def calculate_momentum(db: Session):
-    """Update momentum for clusters based on recency and scores."""
-    from datetime import datetime, timedelta
+    """Update momentum for clusters: recency-weighted engagement, normalised 0-100."""
     clusters = db.query(models.Cluster).all()
+    momentum_by_id = compute_cluster_momentum(clusters)
     for cluster in clusters:
-        # Access items directly via relationship (should now work)
-        items = cluster.items
-        if not items:
-            continue
-        now = datetime.utcnow()
-        total_weight = 0
-        weighted_score = 0
-        for item in items:
-            days_old = (now - item.published_at).days
-            if days_old < 7:
-                weight = 1.0 / (days_old + 1)
-                weighted_score += item.score * weight
-                total_weight += weight
-        momentum = weighted_score / total_weight if total_weight > 0 else 0
-        cluster.momentum = momentum
+        cluster.momentum = momentum_by_id.get(cluster.id, 0.0)
     db.commit()
